@@ -49,7 +49,9 @@ install -m 644 "${SRC}/deezr_player/assets/deezrPlayer.svg" "${ICONS}/deezrPlaye
 sed "s|^Exec=.*|Exec=${BIN}/deezrPlayer %U|" "${SRC}/deezrPlayer.desktop" > "${APPS}/deezrPlayer.desktop"
 
 command -v update-desktop-database >/dev/null && update-desktop-database "${APPS}" || true
-command -v gtk-update-icon-cache >/dev/null && gtk-update-icon-cache -q "${PREFIX}/share/icons/hicolor" || true
+if command -v gtk-update-icon-cache >/dev/null; then
+    gtk-update-icon-cache -q -f -t "${PREFIX}/share/icons/hicolor"
+fi
 
 echo "==> Pronto! Procure por 'deezrPlayer' no menu de aplicativos ou rode: deezrPlayer"
 case ":${PATH}:" in *":${BIN}:"*) ;; *) echo "Aviso: ${BIN} não está no seu PATH." ;; esac

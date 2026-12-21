@@ -12,7 +12,11 @@ Estratégia (do mais ao menos confiável):
 STATE_JS = r"""
 (function () {
   var out = {ok: false, playing: false, title: '', artist: '', album: '',
-             cover: '', length: 0};
+             cover: '', length: 0, position: 0};
+  function seconds(value) {
+    var number = parseFloat(value);
+    return isFinite(number) && number >= 0 ? number : 0;
+  }
   try {
     var p = window.dzPlayer;
     if (p && typeof p.getCurrentSong === 'function') {
@@ -27,8 +31,31 @@ STATE_JS = r"""
         out.cover = 'https://cdn-images.dzcdn.net/images/cover/' +
                     s.ALB_PICTURE + '/500x500-000000-80-0-0.jpg';
       }
+      if (typeof p.getPosition === 'function') {
+        out.position = seconds(p.getPosition());
+      } else if (typeof p.getCurrentTime === 'function') {
+        out.position = seconds(p.getCurrentTime());
+      } else if (p.control && typeof p.control.getPosition === 'function') {
+        out.position = seconds(p.control.getPosition());
+      }
     }
   } catch (e) {}
+  if (!out.position) {
+    try {
+      var media = document.querySelector('audio, video');
+      if (media && isFinite(media.currentTime)) {
+        out.position = seconds(media.currentTime);
+      }
+    } catch (e) {}
+  }
+  if (!out.position) {
+    try {
+      var state = navigator.mediaSession && navigator.mediaSession.positionState;
+      if (state && isFinite(state.position)) {
+        out.position = seconds(state.position);
+      }
+    } catch (e) {}
+  }
   try {
     var ms = navigator.mediaSession;
     if (ms && ms.metadata && (!out.title || !out.artist)) {

@@ -95,6 +95,7 @@ if HAVE_DBUS:
             self._svc = svc
             self.status = "Stopped"
             self.metadata = build_metadata(None)
+            self.position = 0
 
         @method()
         def Next(self):
@@ -158,7 +159,7 @@ if HAVE_DBUS:
 
         @dbus_property(access=PropertyAccess.READ)
         def Position(self) -> "x":
-            return 0
+            return self.position
 
         @dbus_property(access=PropertyAccess.READ)
         def CanGoNext(self) -> "b":
@@ -243,6 +244,11 @@ class MprisService(QObject):
         status = "Stopped"
         if has_track:
             status = "Playing" if state.get("playing") else "Paused"
+        try:
+            position = max(0, int(float(state.get("position", 0)) * 1_000_000))
+        except (AttributeError, TypeError, ValueError):
+            position = 0
+        player.position = position
         metadata = build_metadata(state)
         changed = {}
         if status != player.status:

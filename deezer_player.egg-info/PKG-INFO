@@ -70,8 +70,7 @@ Dados de login ficam em `~/.local/share/deezer-player`.
   parar, ajuste só o arquivo `deezer_player/bridge.py`.
 - **Login com Google/Facebook/Apple** abre um pop-up com o mesmo perfil. Se o provedor
   recusar navegadores embutidos, use e-mail e senha.
-- Limitações atuais: sem barra de progresso/seek no MPRIS (`CanSeek = false`) e sem controle
-  de volume pelo desktop.
+- Limitações atuais: sem seek no MPRIS (`CanSeek = false`) e sem controle de volume pelo desktop.
 - Debug: `deezer-player --debug`.
 
 ## Estrutura

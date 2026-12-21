@@ -1,0 +1,2 @@
+[console_scripts]
+deezer-player = deezer_player.app:main

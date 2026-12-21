@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "deezer-player"
+version = "0.1.0"
+description = "Player não oficial de Deezer para Linux (PyQt6 + QtWebEngine)"
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = [
+    "PyQt6>=6.5",
+    "PyQt6-WebEngine>=6.5",
+    "dbus-fast>=2.0",
+]
+
+[project.scripts]
+deezer-player = "deezer_player.app:main"
+
+[tool.setuptools]
+packages = ["deezer_player"]
+
+[tool.setuptools.package-data]
+deezer_player = ["assets/*.svg"]

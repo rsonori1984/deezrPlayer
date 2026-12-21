@@ -23,9 +23,9 @@ except ImportError:  # pragma: no cover
 
 log = logging.getLogger(__name__)
 
-BUS_NAME = "org.mpris.MediaPlayer2.deezer_player"
+BUS_NAME = "org.mpris.MediaPlayer2.deezrPlayer"
 OBJECT_PATH = "/org/mpris/MediaPlayer2"
-TRACK_PATH = "/org/deezer_player/track/current"
+TRACK_PATH = "/org/deezrPlayer/track/current"
 NO_TRACK = "/org/mpris/MediaPlayer2/TrackList/NoTrack"
 
 
@@ -75,11 +75,11 @@ if HAVE_DBUS:
 
         @dbus_property(access=PropertyAccess.READ)
         def Identity(self) -> "s":
-            return "Deezer Player"
+            return "deezrPlayer"
 
         @dbus_property(access=PropertyAccess.READ)
         def DesktopEntry(self) -> "s":
-            return "deezer-player"
+            return "deezrPlayer"
 
         @dbus_property(access=PropertyAccess.READ)
         def SupportedUriSchemes(self) -> "as":

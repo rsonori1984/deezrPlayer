@@ -1,12 +1,12 @@
 [Desktop Entry]
 Type=Application
-Name=Deezer Player
+Name=deezrPlayer
 GenericName=Music Player
 Comment=Player não oficial de Deezer
-Exec=deezer-player %U
-Icon=deezer-player
+Exec=deezrPlayer %U
+Icon=deezrPlayer
 Terminal=false
 Categories=AudioVideo;Audio;Player;Music;
 Keywords=deezer;music;musica;streaming;
-StartupWMClass=deezer-player
+StartupWMClass=deezrPlayer
 StartupNotify=true

@@ -11,7 +11,9 @@ env/
 # Build and packaging
 build/
 dist/
+*.egg
 *.egg-info/
+pip-wheel-metadata/
 
 # Test and coverage artifacts
 .pytest_cache/

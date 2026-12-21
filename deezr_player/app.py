@@ -25,6 +25,7 @@ log = logging.getLogger(__name__)
 START_URL = "https://www.deezer.com/"
 ALLOWED_SUFFIXES = ("deezer.com",)
 ASSETS = Path(__file__).parent / "assets"
+LEGACY_APP_ID = "deezer-player"
 SOCKET_NAME = f"{APP_ID}-{os.getuid()}"
 
 # Comandos aceitos pela instância já em execução (ver --play-pause etc.).
@@ -42,6 +43,51 @@ def app_icon() -> QIcon:
     if icon.isNull():
         icon = QIcon(str(ASSETS / f"{APP_ID}.svg"))
     return icon
+
+
+def migrate_legacy_data():
+    legacy_data_dir = Path.home() / ".local" / "share" / LEGACY_APP_ID
+    data_dir = Path.home() / ".local" / "share" / APP_ID
+    if legacy_data_dir.exists():
+        if not data_dir.exists():
+            try:
+                legacy_data_dir.rename(data_dir)
+            except OSError as exc:
+                log.error("Não foi possível migrar dados de %s: %s", legacy_data_dir, exc)
+                raise
+        else:
+            for name in ("storage", "cache"):
+                old_path = legacy_data_dir / name
+                new_path = data_dir / name
+                if old_path.exists():
+                    if new_path.exists():
+                        log.warning("Dados antigos permanecem em %s; destino já existe: %s",
+                                    old_path, new_path)
+                    else:
+                        try:
+                            old_path.rename(new_path)
+                        except OSError as exc:
+                            log.error("Não foi possível migrar dados de %s: %s", old_path, exc)
+                            raise
+            if not any(legacy_data_dir.iterdir()):
+                legacy_data_dir.rmdir()
+
+    old_settings = QSettings(LEGACY_APP_ID, LEGACY_APP_ID)
+    settings = QSettings(APP_ID, APP_ID)
+    for key in old_settings.allKeys():
+        if not settings.contains(key):
+            settings.setValue(key, old_settings.value(key))
+    settings.sync()
+    if settings.status() != QSettings.Status.NoError:
+        log.warning("Não foi possível migrar todas as configurações antigas")
+    else:
+        old_settings_dir = Path(old_settings.fileName()).parent
+        old_settings.clear()
+        old_settings.sync()
+        if old_settings.status() != QSettings.Status.NoError:
+            log.warning("Não foi possível remover as configurações antigas")
+        elif old_settings_dir.exists() and not any(old_settings_dir.iterdir()):
+            old_settings_dir.rmdir()
 
 
 class DeezerPage(QWebEnginePage):
@@ -72,6 +118,7 @@ class MainWindow(QMainWindow):
         super().__init__()
         self._quitting = False
         self._last_track = None
+        migrate_legacy_data()
         self._settings = QSettings(APP_ID, APP_ID)
         self.setWindowTitle(APP_NAME)
         self.setWindowIcon(app_icon())
@@ -135,13 +182,13 @@ class MainWindow(QMainWindow):
         self.tray = QSystemTrayIcon(app_icon(), self)
         self.tray.setToolTip(APP_NAME)
         menu = QMenu(self)
-        self.act_toggle = QAction("Tocar / Pausar", self, triggered=lambda: self.send("toggle"))
+        self.act_toggle = QAction(" ▶️ Tocar / ⏸️ Pausar", self, triggered=lambda: self.send("toggle"))
         menu.addAction(self.act_toggle)
-        menu.addAction(QAction("Próxima", self, triggered=lambda: self.send("next")))
-        menu.addAction(QAction("Anterior", self, triggered=lambda: self.send("prev")))
+        menu.addAction(QAction("⏭️ Próxima", self, triggered=lambda: self.send("next")))
+        menu.addAction(QAction("⏮️ Anterior", self, triggered=lambda: self.send("prev")))
         menu.addSeparator()
-        menu.addAction(QAction("Mostrar janela", self, triggered=self.show_window))
-        menu.addAction(QAction("Sair", self, triggered=self.quit_app))
+        menu.addAction(QAction("👁️ Mostrar janela", self, triggered=self.show_window))
+        menu.addAction(QAction("❌ Sair", self, triggered=self.quit_app))
         self.tray.setContextMenu(menu)
         self._tray_menu = menu
         self.tray.activated.connect(self._on_tray_activated)
